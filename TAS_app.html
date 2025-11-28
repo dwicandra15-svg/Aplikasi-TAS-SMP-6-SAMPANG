@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi TU Sekolah</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 100%;
+            background: #2d3748;
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            text-align: center;
+            padding: 15px;
+            border-bottom: 1px solid #4a5568;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .logo-image {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 2px solid #4a5568;
+        }
+
+        .logo-menu-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: transparent;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            font-size: 24px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-menu-btn:hover {
+            background: rgba(102, 126, 234, 0.3);
+        }
+
+        .logo-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 100;
+            min-width: 200px;
+            display: none;
+        }
+
+        .logo-dropdown.active {
+            display: block;
+            animation: dropdownFade 0.2s;
+        }
+
+        @keyframes dropdownFade {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo-dropdown-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #2d3748;
+            font-size: 14px;
+        }
+
+        .logo-dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .logo-dropdown-item:hover {
+            background: #f7fafc;
+            color: #667eea;
+        }
+
+        #logoInput {
+            display: none;
+        }
+
+        .logo h2 {
+            font-size: 20px;
+            color: #fff;
+            margin: 0;
+        }
+
+        .logo p {
+            font-size: 11px;
+            color: #a0aec0;
+            margin-top: 5px;
+        }
+
+        .edit-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .edit-modal.active {
+            display: flex;
+        }
+
+        .edit-modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .edit-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .edit-modal-header h3 {
+            color: #2d3748;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .menu-scroll {
+            overflow-x: auto;
+            white-space: nowrap;
+            padding: 0 10px;
+        }
+
+        .menu-item {
+            display: inline-block;
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 5px;
+            margin: 0 5px;
+            font-size: 13px;
+        }
+
+        .menu-item:hover {
+            background: #4a5568;
+        }
+
+        .menu-item.active {
+            background: #667eea;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background: #f7fafc;
+        }
+
+        .header {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 22px;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 18px;
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #4a5568;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        thead {
+            background: #f7fafc;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        tbody tr:hover {
+            background: #f7fafc;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #2d3748;
+            font-size: 18px;
+        }
+
+        .close-btn {
+            cursor: pointer;
+            font-size: 24px;
+            color: #a0aec0;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                flex-direction: row;
+            }
+
+            .sidebar {
+                width: 260px;
+                height: 100vh;
+            }
+
+            .menu-scroll {
+                overflow-x: visible;
+                white-space: normal;
+            }
+
+            .menu-item {
+                display: flex;
+                align-items: center;
+                padding: 15px 25px;
+                margin: 0;
+                border-radius: 0;
+                border-left: 3px solid transparent;
+            }
+
+            .menu-item.active {
+                border-left-color: #667eea;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <button class="logo-menu-btn" onclick="toggleLogoMenu(event)">⋮</button>
+                <div class="logo-dropdown" id="logoDropdown">
+                    <div class="logo-dropdown-item" onclick="document.getElementById('logoInput').click(); toggleLogoMenu(event)">
+                        📷 Ganti Logo
+                    </div>
+                    <div class="logo-dropdown-item" onclick="openEditModal('name'); toggleLogoMenu(event)">
+                        ✏️ Edit Nama Sekolah
+                    </div>
+                    <div class="logo-dropdown-item" onclick="openEditModal('subtitle'); toggleLogoMenu(event)">
+                        ✏️ Edit Subtitle
+                    </div>
+                </div>
+                <input type="file" id="logoInput" accept="image/*" onchange="uploadLogo(event)">
+                <div class="logo-container">
+                    <img id="logoImage" class="logo-image" src="" alt="Logo" style="display: none;">
+                    <span id="logoEmoji" style="font-size: 40px;">📚</span>
+                    <div style="text-align: left;">
+                        <h2 id="schoolName">TU Sekolah</h2>
+                        <p id="schoolSubtitle">Sistem Tata Usaha</p>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-scroll">
+                <div class="menu-item active" onclick="showSection('dashboard')">Dashboard</div>
+                <div class="menu-item" onclick="showSection('siswa')">Data Siswa</div>
+                <div class="menu-item" onclick="showSection('keuangan')">Keuangan</div>
+                <div class="menu-item" onclick="showSection('kepegawaian')">Kepegawaian</div>
+                <div class="menu-item" onclick="showSection('surat')">Surat</div>
+                <div class="menu-item" onclick="showSection('inventaris')">Inventaris</div>
+                <div class="menu-item" onclick="showSection('laporan')">Laporan</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1 id="pageTitle">Dashboard</h1>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="content-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3 id="totalSiswa">0</h3>
+                        <p>Total Siswa</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalGuru">0</h3>
+                        <p>Total Guru & Staff</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalPendapatan">Rp 0</h3>
+                        <p>Total Pendapatan</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalAset">0</h3>
+                        <p>Total Aset</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Siswa Section -->
+            <div id="siswa" class="content-section">
+                <div class="card">
+                    <div class="card-title">📚 Data Siswa</div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="openModal('siswaModal')">+ Tambah</button>
+                        <button class="btn btn-success" onclick="exportToPDF('siswa')">PDF</button>
+                        <button class="btn btn-success" onclick="exportToExcel('siswa')">Excel</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>NISN</th>
+                                    <th>Nama</th>
+                                    <th>Kelas</th>
+                                    <th>JK</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="siswaTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Keuangan Section -->
+            <div id="keuangan" class="content-section">
+                <div class="card">
+                    <div class="card-title">💰 Data Keuangan</div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="openModal('keuanganModal')">+ Tambah</button>
+                        <button class="btn btn-success" onclick="exportToPDF('keuangan')">PDF</button>
+                        <button class="btn btn-success" onclick="exportToExcel('keuangan')">Excel</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Keterangan</th>
+                                    <th>Jenis</th>
+                                    <th>Nominal</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="keuanganTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kepegawaian Section -->
+            <div id="kepegawaian" class="content-section">
+                <div class="card">
+                    <div class="card-title">👥 Data Kepegawaian</div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="openModal('kepegawaianModal')">+ Tambah</button>
+                        <button class="btn btn-success" onclick="exportToPDF('kepegawaian')">PDF</button>
+                        <button class="btn btn-success" onclick="exportToExcel('kepegawaian')">Excel</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>NIP</th>
+                                    <th>Nama</th>
+                                    <th>Jabatan</th>
+                                    <th>Telepon</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kepegawaianTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Surat Section -->
+            <div id="surat" class="content-section">
+                <div class="card">
+                    <div class="card-title">📄 Surat Menyurat</div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="openModal('suratModal')">+ Tambah</button>
+                        <button class="btn btn-success" onclick="exportToPDF('surat')">PDF</button>
+                        <button class="btn btn-success" onclick="exportToExcel('surat')">Excel</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No. Surat</th>
+                                    <th>Tanggal</th>
+                                    <th>Perihal</th>
+                                    <th>Jenis</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="suratTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventaris Section -->
+            <div id="inventaris" class="content-section">
+                <div class="card">
+                    <div class="card-title">📦 Data Inventaris</div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="openModal('inventarisModal')">+ Tambah</button>
+                        <button class="btn btn-success" onclick="exportToPDF('inventaris')">PDF</button>
+                        <button class="btn btn-success" onclick="exportToExcel('inventaris')">Excel</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Kode</th>
+                                    <th>Nama Barang</th>
+                                    <th>Kategori</th>
+                                    <th>Jumlah</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventarisTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Laporan Section -->
+            <div id="laporan" class="content-section">
+                <div class="card">
+                    <div class="card-title">📊 Laporan Komprehensif</div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="generateLaporanLengkap()">Laporan PDF</button>
+                        <button class="btn btn-success" onclick="generateLaporanExcel()">Laporan Excel</button>
+                    </div>
+                    <div class="stats-grid" style="margin-top: 20px;">
+                        <div class="stat-card">
+                            <h3 id="laporanTotalSiswa">0</h3>
+                            <p>Total Siswa</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="laporanTotalPendapatan">Rp 0</h3>
+                            <p>Total Pendapatan</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="laporanTotalSurat">0</h3>
+                            <p>Total Surat</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="laporanTotalInventaris">0</h3>
+                            <p>Total Inventaris</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Edit Nama/Subtitle -->
+    <div id="editModal" class="edit-modal">
+        <div class="edit-modal-content">
+            <div class="edit-modal-header">
+                <h3 id="editModalTitle">Edit</h3>
+                <span class="close-btn" onclick="closeEditModal()">×</span>
+            </div>
+            <form id="editForm" onsubmit="saveEdit(event)">
+                <div class="form-group">
+                    <label id="editLabel">Teks</label>
+                    <input type="text" id="editInput" required>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Siswa -->
+    <div id="siswaModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Tambah Data Siswa</h2>
+                <span class="close-btn" onclick="closeModal('siswaModal')">×</span>
+            </div>
+            <form id="siswaForm" onsubmit="saveSiswa(event)">
+                <div class="form-group">
+                    <label>NISN</label>
+                    <input type="text" name="nisn" required>
+                </div>
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" name="nama" required>
+                </div>
+                <div class="form-group">
+                    <label>Kelas</label>
+                    <select name="kelas" required>
+                        <option value="">Pilih Kelas</option>
+                        <option value="VII">VII</option>
+                        <option value="VIII">VIII</option>
+                        <option value="IX">IX</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Jenis Kelamin</label>
+                    <select name="jenisKelamin" required>
+                        <option value="">Pilih</option>
+                        <option value="L">Laki-laki</option>
+                        <option value="P">Perempuan</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Alamat</label>
+                    <textarea name="alamat" rows="3" required></textarea>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('siswaModal')">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Keuangan -->
+    <div id="keuanganModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Tambah Transaksi</h2>
+                <span class="close-btn" onclick="closeModal('keuanganModal')">×</span>
+            </div>
+            <form id="keuanganForm" onsubmit="saveKeuangan(event)">
+                <div class="form-group">
+                    <label>Tanggal</label>
+                    <input type="date" name="tanggal" required>
+                </div>
+                <div class="form-group">
+                    <label>Jenis Surat</label>
+                    <select name="jenis" required>
+                        <option value="">Pilih</option>
+                        <option value="Surat Masuk">Surat Masuk</option>
+                        <option value="Surat Keluar">Surat Keluar</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Perihal</label>
+                    <textarea name="perihal" rows="3" required></textarea>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('suratModal')">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Inventaris -->
+    <div id="inventarisModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Tambah Inventaris</h2>
+                <span class="close-btn" onclick="closeModal('inventarisModal')">×</span>
+            </div>
+            <form id="inventarisForm" onsubmit="saveInventaris(event)">
+                <div class="form-group">
+                    <label>Kode Aset</label>
+                    <input type="text" name="kodeAset" required>
+                </div>
+                <div class="form-group">
+                    <label>Nama Barang</label>
+                    <input type="text" name="namaBarang" required>
+                </div>
+                <div class="form-group">
+                    <label>Kategori</label>
+                    <select name="kategori" required>
+                        <option value="">Pilih</option>
+                        <option value="Elektronik">Elektronik</option>
+                        <option value="Furniture">Furniture</option>
+                        <option value="Alat Tulis">Alat Tulis</option>
+                        <option value="Buku">Buku</option>
+                        <option value="Olahraga">Olahraga</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Jumlah</label>
+                    <input type="number" name="jumlah" required>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('inventarisModal')">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let dataSiswa = JSON.parse(localStorage.getItem('dataSiswa')) || [];
+        let dataKeuangan = JSON.parse(localStorage.getItem('dataKeuangan')) || [];
+        let dataKepegawaian = JSON.parse(localStorage.getItem('dataKepegawaian')) || [];
+        let dataSurat = JSON.parse(localStorage.getItem('dataSurat')) || [];
+        let dataInventaris = JSON.parse(localStorage.getItem('dataInventaris')) || [];
+
+        // Load Logo dan Nama Sekolah
+        function loadSettings() {
+            const savedLogo = localStorage.getItem('schoolLogo');
+            const savedName = localStorage.getItem('schoolName');
+            const savedSubtitle = localStorage.getItem('schoolSubtitle');
+            
+            if (savedLogo) {
+                document.getElementById('logoImage').src = savedLogo;
+                document.getElementById('logoImage').style.display = 'block';
+                document.getElementById('logoEmoji').style.display = 'none';
+            }
+            
+            if (savedName) {
+                document.getElementById('schoolName').textContent = savedName;
+            }
+
+            if (savedSubtitle) {
+                document.getElementById('schoolSubtitle').textContent = savedSubtitle;
+            }
+        }
+
+        // Toggle Logo Menu
+        function toggleLogoMenu(event) {
+            if (event) {
+                event.stopPropagation();
+            }
+            const dropdown = document.getElementById('logoDropdown');
+            dropdown.classList.toggle('active');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('logoDropdown');
+            const menuBtn = document.querySelector('.logo-menu-btn');
+            
+            if (dropdown && !dropdown.contains(event.target) && event.target !== menuBtn && !menuBtn.contains(event.target)) {
+                dropdown.classList.remove('active');
+            }
+        });
+
+        // Open Edit Modal
+        let currentEditType = '';
+        function openEditModal(type) {
+            currentEditType = type;
+            const modal = document.getElementById('editModal');
+            const title = document.getElementById('editModalTitle');
+            const label = document.getElementById('editLabel');
+            const input = document.getElementById('editInput');
+
+            if (type === 'name') {
+                title.textContent = 'Edit Nama Sekolah';
+                label.textContent = 'Nama Sekolah';
+                input.value = document.getElementById('schoolName').textContent;
+            } else if (type === 'subtitle') {
+                title.textContent = 'Edit Subtitle';
+                label.textContent = 'Subtitle';
+                input.value = document.getElementById('schoolSubtitle').textContent;
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+            document.getElementById('editForm').reset();
+        }
+
+        function saveEdit(e) {
+            e.preventDefault();
+            const input = document.getElementById('editInput').value;
+
+            if (currentEditType === 'name') {
+                document.getElementById('schoolName').textContent = input;
+                localStorage.setItem('schoolName', input);
+            } else if (currentEditType === 'subtitle') {
+                document.getElementById('schoolSubtitle').textContent = input;
+                localStorage.setItem('schoolSubtitle', input);
+            }
+
+            closeEditModal();
+        }
+
+        function uploadLogo(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.size > 500000) {
+                    alert('Ukuran file terlalu besar! Maksimal 500KB');
+                    return;
+                }
+
+                if (!file.type.startsWith('image/')) {
+                    alert('File harus berupa gambar!');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imgData = e.target.result;
+                    localStorage.setItem('schoolLogo', imgData);
+                    document.getElementById('logoImage').src = imgData;
+                    document.getElementById('logoImage').style.display = 'block';
+                    document.getElementById('logoEmoji').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            event.currentTarget.classList.add('active');
+            
+            const titles = {
+                'dashboard': 'Dashboard',
+                'siswa': 'Data Siswa',
+                'keuangan': 'Keuangan',
+                'kepegawaian': 'Kepegawaian',
+                'surat': 'Surat Menyurat',
+                'inventaris': 'Inventaris',
+                'laporan': 'Laporan'
+            };
+            document.getElementById('pageTitle').textContent = titles[sectionId];
+            
+            if (sectionId === 'dashboard' || sectionId === 'laporan') {
+                updateDashboard();
+            }
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.getElementById(modalId.replace('Modal', 'Form')).reset();
+        }
+
+        function saveSiswa(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const siswa = {
+                id: Date.now(),
+                nisn: formData.get('nisn'),
+                nama: formData.get('nama'),
+                kelas: formData.get('kelas'),
+                jenisKelamin: formData.get('jenisKelamin'),
+                alamat: formData.get('alamat')
+            };
+            dataSiswa.push(siswa);
+            localStorage.setItem('dataSiswa', JSON.stringify(dataSiswa));
+            closeModal('siswaModal');
+            loadSiswa();
+            updateDashboard();
+        }
+
+        function loadSiswa() {
+            const tbody = document.getElementById('siswaTableBody');
+            tbody.innerHTML = '';
+            dataSiswa.forEach(siswa => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${siswa.nisn}</td>
+                        <td>${siswa.nama}</td>
+                        <td>${siswa.kelas}</td>
+                        <td>${siswa.jenisKelamin}</td>
+                        <td><button class="btn btn-danger btn-small" onclick="deleteSiswa(${siswa.id})">Hapus</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteSiswa(id) {
+            if (confirm('Yakin ingin menghapus data siswa ini?')) {
+                dataSiswa = dataSiswa.filter(s => s.id !== id);
+                localStorage.setItem('dataSiswa', JSON.stringify(dataSiswa));
+                loadSiswa();
+                updateDashboard();
+            }
+        }
+
+        function saveKeuangan(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const keuangan = {
+                id: Date.now(),
+                tanggal: formData.get('tanggal'),
+                keterangan: formData.get('keterangan'),
+                jenis: formData.get('jenis'),
+                nominal: parseInt(formData.get('nominal'))
+            };
+            dataKeuangan.push(keuangan);
+            localStorage.setItem('dataKeuangan', JSON.stringify(dataKeuangan));
+            closeModal('keuanganModal');
+            loadKeuangan();
+            updateDashboard();
+        }
+
+        function loadKeuangan() {
+            const tbody = document.getElementById('keuanganTableBody');
+            tbody.innerHTML = '';
+            dataKeuangan.forEach(k => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${k.tanggal}</td>
+                        <td>${k.keterangan}</td>
+                        <td>${k.jenis}</td>
+                        <td>Rp ${k.nominal.toLocaleString('id-ID')}</td>
+                        <td><button class="btn btn-danger btn-small" onclick="deleteKeuangan(${k.id})">Hapus</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteKeuangan(id) {
+            if (confirm('Yakin ingin menghapus data keuangan ini?')) {
+                dataKeuangan = dataKeuangan.filter(k => k.id !== id);
+                localStorage.setItem('dataKeuangan', JSON.stringify(dataKeuangan));
+                loadKeuangan();
+                updateDashboard();
+            }
+        }
+
+        function saveKepegawaian(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const pegawai = {
+                id: Date.now(),
+                nip: formData.get('nip'),
+                nama: formData.get('nama'),
+                jabatan: formData.get('jabatan'),
+                telepon: formData.get('telepon')
+            };
+            dataKepegawaian.push(pegawai);
+            localStorage.setItem('dataKepegawaian', JSON.stringify(dataKepegawaian));
+            closeModal('kepegawaianModal');
+            loadKepegawaian();
+            updateDashboard();
+        }
+
+        function loadKepegawaian() {
+            const tbody = document.getElementById('kepegawaianTableBody');
+            tbody.innerHTML = '';
+            dataKepegawaian.forEach(p => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${p.nip}</td>
+                        <td>${p.nama}</td>
+                        <td>${p.jabatan}</td>
+                        <td>${p.telepon}</td>
+                        <td><button class="btn btn-danger btn-small" onclick="deleteKepegawaian(${p.id})">Hapus</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteKepegawaian(id) {
+            if (confirm('Yakin ingin menghapus data pegawai ini?')) {
+                dataKepegawaian = dataKepegawaian.filter(p => p.id !== id);
+                localStorage.setItem('dataKepegawaian', JSON.stringify(dataKepegawaian));
+                loadKepegawaian();
+                updateDashboard();
+            }
+        }
+
+        function saveSurat(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const surat = {
+                id: Date.now(),
+                noSurat: formData.get('noSurat'),
+                tanggal: formData.get('tanggal'),
+                perihal: formData.get('perihal'),
+                jenis: formData.get('jenis')
+            };
+            dataSurat.push(surat);
+            localStorage.setItem('dataSurat', JSON.stringify(dataSurat));
+            closeModal('suratModal');
+            loadSurat();
+            updateDashboard();
+        }
+
+        function loadSurat() {
+            const tbody = document.getElementById('suratTableBody');
+            tbody.innerHTML = '';
+            dataSurat.forEach(s => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${s.noSurat}</td>
+                        <td>${s.tanggal}</td>
+                        <td>${s.perihal}</td>
+                        <td>${s.jenis}</td>
+                        <td><button class="btn btn-danger btn-small" onclick="deleteSurat(${s.id})">Hapus</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteSurat(id) {
+            if (confirm('Yakin ingin menghapus data surat ini?')) {
+                dataSurat = dataSurat.filter(s => s.id !== id);
+                localStorage.setItem('dataSurat', JSON.stringify(dataSurat));
+                loadSurat();
+                updateDashboard();
+            }
+        }
+
+        function saveInventaris(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const inventaris = {
+                id: Date.now(),
+                kodeAset: formData.get('kodeAset'),
+                namaBarang: formData.get('namaBarang'),
+                kategori: formData.get('kategori'),
+                jumlah: formData.get('jumlah')
+            };
+            dataInventaris.push(inventaris);
+            localStorage.setItem('dataInventaris', JSON.stringify(dataInventaris));
+            closeModal('inventarisModal');
+            loadInventaris();
+            updateDashboard();
+        }
+
+        function loadInventaris() {
+            const tbody = document.getElementById('inventarisTableBody');
+            tbody.innerHTML = '';
+            dataInventaris.forEach(i => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${i.kodeAset}</td>
+                        <td>${i.namaBarang}</td>
+                        <td>${i.kategori}</td>
+                        <td>${i.jumlah}</td>
+                        <td><button class="btn btn-danger btn-small" onclick="deleteInventaris(${i.id})">Hapus</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteInventaris(id) {
+            if (confirm('Yakin ingin menghapus data inventaris ini?')) {
+                dataInventaris = dataInventaris.filter(i => i.id !== id);
+                localStorage.setItem('dataInventaris', JSON.stringify(dataInventaris));
+                loadInventaris();
+                updateDashboard();
+            }
+        }
+
+        function updateDashboard() {
+            const totalSiswa = dataSiswa.length;
+            const totalGuru = dataKepegawaian.length;
+            const totalPendapatan = dataKeuangan
+                .filter(k => k.jenis === 'Pemasukan')
+                .reduce((sum, k) => sum + k.nominal, 0);
+            const totalAset = dataInventaris.length;
+
+            document.getElementById('totalSiswa').textContent = totalSiswa;
+            document.getElementById('totalGuru').textContent = totalGuru;
+            document.getElementById('totalPendapatan').textContent = `Rp ${totalPendapatan.toLocaleString('id-ID')}`;
+            document.getElementById('totalAset').textContent = totalAset;
+
+            document.getElementById('laporanTotalSiswa').textContent = totalSiswa;
+            document.getElementById('laporanTotalPendapatan').textContent = `Rp ${totalPendapatan.toLocaleString('id-ID')}`;
+            document.getElementById('laporanTotalSurat').textContent = dataSurat.length;
+            document.getElementById('laporanTotalInventaris').textContent = totalAset;
+        }
+
+        function exportToPDF(type) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFontSize(18);
+            doc.text(`Laporan ${type.charAt(0).toUpperCase() + type.slice(1)}`, 14, 20);
+            doc.setFontSize(11);
+            doc.text(`Tanggal: ${new Date().toLocaleDateString('id-ID')}`, 14, 28);
+
+            let headers, data;
+
+            if (type === 'siswa') {
+                headers = [['NISN', 'Nama', 'Kelas', 'JK']];
+                data = dataSiswa.map(s => [s.nisn, s.nama, s.kelas, s.jenisKelamin]);
+            } else if (type === 'keuangan') {
+                headers = [['Tanggal', 'Keterangan', 'Jenis', 'Nominal']];
+                data = dataKeuangan.map(k => [k.tanggal, k.keterangan, k.jenis, `Rp ${k.nominal.toLocaleString('id-ID')}`]);
+            } else if (type === 'kepegawaian') {
+                headers = [['NIP', 'Nama', 'Jabatan', 'Telepon']];
+                data = dataKepegawaian.map(p => [p.nip, p.nama, p.jabatan, p.telepon]);
+            } else if (type === 'surat') {
+                headers = [['No. Surat', 'Tanggal', 'Perihal', 'Jenis']];
+                data = dataSurat.map(s => [s.noSurat, s.tanggal, s.perihal, s.jenis]);
+            } else if (type === 'inventaris') {
+                headers = [['Kode', 'Nama Barang', 'Kategori', 'Jumlah']];
+                data = dataInventaris.map(i => [i.kodeAset, i.namaBarang, i.kategori, i.jumlah]);
+            }
+
+            doc.autoTable({
+                head: headers,
+                body: data,
+                startY: 35,
+                theme: 'grid',
+                headStyles: { fillColor: [102, 126, 234] }
+            });
+
+            doc.save(`Laporan_${type}_${new Date().getTime()}.pdf`);
+        }
+
+        function exportToExcel(type) {
+            let data, filename;
+
+            if (type === 'siswa') {
+                data = dataSiswa.map(s => ({
+                    'NISN': s.nisn,
+                    'Nama': s.nama,
+                    'Kelas': s.kelas,
+                    'Jenis Kelamin': s.jenisKelamin,
+                    'Alamat': s.alamat
+                }));
+                filename = 'Data_Siswa';
+            } else if (type === 'keuangan') {
+                data = dataKeuangan.map(k => ({
+                    'Tanggal': k.tanggal,
+                    'Keterangan': k.keterangan,
+                    'Jenis': k.jenis,
+                    'Nominal': k.nominal
+                }));
+                filename = 'Data_Keuangan';
+            } else if (type === 'kepegawaian') {
+                data = dataKepegawaian.map(p => ({
+                    'NIP': p.nip,
+                    'Nama': p.nama,
+                    'Jabatan': p.jabatan,
+                    'Telepon': p.telepon
+                }));
+                filename = 'Data_Kepegawaian';
+            } else if (type === 'surat') {
+                data = dataSurat.map(s => ({
+                    'No. Surat': s.noSurat,
+                    'Tanggal': s.tanggal,
+                    'Perihal': s.perihal,
+                    'Jenis': s.jenis
+                }));
+                filename = 'Data_Surat';
+            } else if (type === 'inventaris') {
+                data = dataInventaris.map(i => ({
+                    'Kode Aset': i.kodeAset,
+                    'Nama Barang': i.namaBarang,
+                    'Kategori': i.kategori,
+                    'Jumlah': i.jumlah
+                }));
+                filename = 'Data_Inventaris';
+            }
+
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+            XLSX.writeFile(wb, `${filename}_${new Date().getTime()}.xlsx`);
+        }
+
+        function generateLaporanLengkap() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFontSize(20);
+            doc.text('LAPORAN TATA USAHA SEKOLAH', 105, 100, { align: 'center' });
+            doc.setFontSize(14);
+            doc.text(`Periode: ${new Date().toLocaleDateString('id-ID')}`, 105, 120, { align: 'center' });
+            
+            doc.addPage();
+            doc.setFontSize(16);
+            doc.text('RINGKASAN DATA', 14, 20);
+            doc.setFontSize(12);
+            doc.text(`Total Siswa: ${dataSiswa.length}`, 14, 35);
+            doc.text(`Total Guru & Staff: ${dataKepegawaian.length}`, 14, 45);
+            const totalPendapatan = dataKeuangan.filter(k => k.jenis === 'Pemasukan').reduce((sum, k) => sum + k.nominal, 0);
+            doc.text(`Total Pendapatan: Rp ${totalPendapatan.toLocaleString('id-ID')}`, 14, 55);
+            doc.text(`Total Inventaris: ${dataInventaris.length}`, 14, 65);
+            doc.text(`Total Surat: ${dataSurat.length}`, 14, 75);
+
+            if (dataSiswa.length > 0) {
+                doc.addPage();
+                doc.setFontSize(14);
+                doc.text('DATA SISWA', 14, 20);
+                doc.autoTable({
+                    head: [['NISN', 'Nama', 'Kelas', 'JK']],
+                    body: dataSiswa.map(s => [s.nisn, s.nama, s.kelas, s.jenisKelamin]),
+                    startY: 25,
+                    theme: 'grid',
+                    headStyles: { fillColor: [102, 126, 234] }
+                });
+            }
+
+            if (dataKeuangan.length > 0) {
+                doc.addPage();
+                doc.setFontSize(14);
+                doc.text('DATA KEUANGAN', 14, 20);
+                doc.autoTable({
+                    head: [['Tanggal', 'Keterangan', 'Jenis', 'Nominal']],
+                    body: dataKeuangan.map(k => [k.tanggal, k.keterangan, k.jenis, `Rp ${k.nominal.toLocaleString('id-ID')}`]),
+                    startY: 25,
+                    theme: 'grid',
+                    headStyles: { fillColor: [102, 126, 234] }
+                });
+            }
+
+            doc.save(`Laporan_Lengkap_TU_${new Date().getTime()}.pdf`);
+        }
+
+        function generateLaporanExcel() {
+            const wb = XLSX.utils.book_new();
+
+            const ringkasan = [{
+                'Keterangan': 'Total Siswa',
+                'Jumlah': dataSiswa.length
+            }, {
+                'Keterangan': 'Total Guru & Staff',
+                'Jumlah': dataKepegawaian.length
+            }, {
+                'Keterangan': 'Total Pendapatan',
+                'Jumlah': `Rp ${dataKeuangan.filter(k => k.jenis === 'Pemasukan').reduce((sum, k) => sum + k.nominal, 0).toLocaleString('id-ID')}`
+            }, {
+                'Keterangan': 'Total Inventaris',
+                'Jumlah': dataInventaris.length
+            }, {
+                'Keterangan': 'Total Surat',
+                'Jumlah': dataSurat.length
+            }];
+            const wsRingkasan = XLSX.utils.json_to_sheet(ringkasan);
+            XLSX.utils.book_append_sheet(wb, wsRingkasan, 'Ringkasan');
+
+            if (dataSiswa.length > 0) {
+                const wsSiswa = XLSX.utils.json_to_sheet(dataSiswa.map(s => ({
+                    'NISN': s.nisn,
+                    'Nama': s.nama,
+                    'Kelas': s.kelas,
+                    'JK': s.jenisKelamin
+                })));
+                XLSX.utils.book_append_sheet(wb, wsSiswa, 'Data Siswa');
+            }
+
+            if (dataKeuangan.length > 0) {
+                const wsKeuangan = XLSX.utils.json_to_sheet(dataKeuangan);
+                XLSX.utils.book_append_sheet(wb, wsKeuangan, 'Keuangan');
+            }
+
+            if (dataKepegawaian.length > 0) {
+                const wsKepegawaian = XLSX.utils.json_to_sheet(dataKepegawaian);
+                XLSX.utils.book_append_sheet(wb, wsKepegawaian, 'Kepegawaian');
+            }
+
+            XLSX.writeFile(wb, `Laporan_Lengkap_TU_${new Date().getTime()}.xlsx`);
+        }
+
+        window.onload = function() {
+            loadSettings();
+            loadSiswa();
+            loadKeuangan();
+            loadKepegawaian();
+            loadSurat();
+            loadInventaris();
+            updateDashboard();
+        };
+    </script>
+</body>
+</html>date" name="tanggal" required>
+                </div>
+                <div class="form-group">
+                    <label>Jenis Transaksi</label>
+                    <select name="jenis" required>
+                        <option value="">Pilih</option>
+                        <option value="Pemasukan">Pemasukan</option>
+                        <option value="Pengeluaran">Pengeluaran</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Keterangan</label>
+                    <input type="text" name="keterangan" required>
+                </div>
+                <div class="form-group">
+                    <label>Nominal</label>
+                    <input type="number" name="nominal" required>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('keuanganModal')">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Kepegawaian -->
+    <div id="kepegawaianModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Tambah Data Pegawai</h2>
+                <span class="close-btn" onclick="closeModal('kepegawaianModal')">×</span>
+            </div>
+            <form id="kepegawaianForm" onsubmit="saveKepegawaian(event)">
+                <div class="form-group">
+                    <label>NIP</label>
+                    <input type="text" name="nip" required>
+                </div>
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" name="nama" required>
+                </div>
+                <div class="form-group">
+                    <label>Jabatan</label>
+                    <select name="jabatan" required>
+                        <option value="">Pilih Jabatan</option>
+                        <option value="Kepala Sekolah">Kepala Sekolah</option>
+                        <option value="Wakil Kepala Sekolah">Wakil Kepala Sekolah</option>
+                        <option value="Guru">Guru</option>
+                        <option value="Staff TU">Staff TU</option>
+                        <option value="Pustakawan">Pustakawan</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>No. Telepon</label>
+                    <input type="tel" name="telepon" required>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('kepegawaianModal')">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Surat -->
+    <div id="suratModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Tambah Surat</h2>
+                <span class="close-btn" onclick="closeModal('suratModal')">×</span>
+            </div>
+            <form id="suratForm" onsubmit="saveSurat(event)">
+                <div class="form-group">
+                    <label>No. Surat</label>
+                    <input type="text" name="noSurat" required>
+                </div>
+                <div class="form-group">
+                    <label>Tanggal</label>
+                    <input type="
