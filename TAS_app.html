@@ -640,6 +640,7 @@
                                     <th>Tanggal</th>
                                     <th>Perihal</th>
                                     <th>Jenis</th>
+                                    <th>Aksi / Tindak Lanjut</th>
                                     <th>Aksi</th>
                                 </tr>
                             </thead>
@@ -666,6 +667,7 @@
                                     <th>Nama Barang</th>
                                     <th>Kategori</th>
                                     <th>Jumlah</th>
+                                    <th>Kondisi</th>
                                     <th>Aksi</th>
                                 </tr>
                             </thead>
@@ -784,16 +786,102 @@
                     <input type="date" name="tanggal" required>
                 </div>
                 <div class="form-group">
+                    <label>Jenis Transaksi</label>
+                    <select name="jenis" required>
+                        <option value="">Pilih</option>
+                        <option value="Pemasukan">Pemasukan</option>
+                        <option value="Pengeluaran">Pengeluaran</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Keterangan</label>
+                    <input type="text" name="keterangan" required>
+                </div>
+                <div class="form-group">
+                    <label>Nominal</label>
+                    <input type="number" name="nominal" required>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('keuanganModal')">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Kepegawaian -->
+    <div id="kepegawaianModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Tambah Data Pegawai</h2>
+                <span class="close-btn" onclick="closeModal('kepegawaianModal')">×</span>
+            </div>
+            <form id="kepegawaianForm" onsubmit="saveKepegawaian(event)">
+                <div class="form-group">
+                    <label>NIP</label>
+                    <input type="text" name="nip" required>
+                </div>
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" name="nama" required>
+                </div>
+                <div class="form-group">
+                    <label>Jabatan</label>
+                    <select name="jabatan" required>
+                        <option value="">Pilih Jabatan</option>
+                        <option value="Kepala Sekolah">Kepala Sekolah</option>
+                        <option value="Wakil Kepala Sekolah">Wakil Kepala Sekolah</option>
+                        <option value="Guru">Guru</option>
+                        <option value="Staff TU">Staff TU</option>
+                        <option value="Pustakawan">Pustakawan</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>No. Telepon</label>
+                    <input type="tel" name="telepon" required>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('kepegawaianModal')">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Surat -->
+    <div id="suratModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Tambah Surat</h2>
+                <span class="close-btn" onclick="closeModal('suratModal')">×</span>
+            </div>
+            <form id="suratForm" onsubmit="saveSurat(event)">
+                <div class="form-group">
+                    <label>No. Surat</label>
+                    <input type="text" name="noSurat" required>
+                </div>
+                <div class="form-group">
+                    <label>Tanggal</label>
+                    <input type="date" name="tanggal" required>
+                </div>
+                <div class="form-group">
+                    <label>Perihal</label>
+                    <textarea name="perihal" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
                     <label>Jenis Surat</label>
                     <select name="jenis" required>
                         <option value="">Pilih</option>
                         <option value="Surat Masuk">Surat Masuk</option>
                         <option value="Surat Keluar">Surat Keluar</option>
+                        <option value="Undangan">Undangan</option>
+                        <option value="Pemberitahuan">Pemberitahuan</option>
+                        <option value="Lainnya">Lainnya</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Perihal</label>
-                    <textarea name="perihal" rows="3" required></textarea>
+                    <label>Aksi / Tindak Lanjut</label>
+                    <input type="text" name="aksi" placeholder="Contoh: Diteruskan ke Wakasek, Arsip, dll" required>
                 </div>
                 <div class="btn-group">
                     <button type="submit" class="btn btn-primary">Simpan</button>
@@ -833,6 +921,15 @@
                 <div class="form-group">
                     <label>Jumlah</label>
                     <input type="number" name="jumlah" required>
+                </div>
+                <div class="form-group">
+                    <label>Kondisi</label>
+                    <select name="kondisi" required>
+                        <option value="">Pilih</option>
+                        <option value="Baik">Baik</option>
+                        <option value="Rusak">Rusak</option>
+                        <option value="Hilang">Hilang</option>
+                    </select>
                 </div>
                 <div class="btn-group">
                     <button type="submit" class="btn btn-primary">Simpan</button>
@@ -1122,7 +1219,8 @@
                 noSurat: formData.get('noSurat'),
                 tanggal: formData.get('tanggal'),
                 perihal: formData.get('perihal'),
-                jenis: formData.get('jenis')
+                jenis: formData.get('jenis'),
+                aksi: formData.get('aksi')
             };
             dataSurat.push(surat);
             localStorage.setItem('dataSurat', JSON.stringify(dataSurat));
@@ -1141,6 +1239,7 @@
                         <td>${s.tanggal}</td>
                         <td>${s.perihal}</td>
                         <td>${s.jenis}</td>
+                        <td>${s.aksi || ''}</td>
                         <td><button class="btn btn-danger btn-small" onclick="deleteSurat(${s.id})">Hapus</button></td>
                     </tr>
                 `;
@@ -1164,7 +1263,8 @@
                 kodeAset: formData.get('kodeAset'),
                 namaBarang: formData.get('namaBarang'),
                 kategori: formData.get('kategori'),
-                jumlah: formData.get('jumlah')
+                jumlah: formData.get('jumlah'),
+                kondisi: formData.get('kondisi')
             };
             dataInventaris.push(inventaris);
             localStorage.setItem('dataInventaris', JSON.stringify(dataInventaris));
@@ -1183,6 +1283,7 @@
                         <td>${i.namaBarang}</td>
                         <td>${i.kategori}</td>
                         <td>${i.jumlah}</td>
+                        <td>${i.kondisi || ''}</td>
                         <td><button class="btn btn-danger btn-small" onclick="deleteInventaris(${i.id})">Hapus</button></td>
                     </tr>
                 `;
@@ -1238,11 +1339,11 @@
                 headers = [['NIP', 'Nama', 'Jabatan', 'Telepon']];
                 data = dataKepegawaian.map(p => [p.nip, p.nama, p.jabatan, p.telepon]);
             } else if (type === 'surat') {
-                headers = [['No. Surat', 'Tanggal', 'Perihal', 'Jenis']];
-                data = dataSurat.map(s => [s.noSurat, s.tanggal, s.perihal, s.jenis]);
+                headers = [['No. Surat', 'Tanggal', 'Perihal', 'Jenis', 'Aksi/Tindak Lanjut']];
+                data = dataSurat.map(s => [s.noSurat, s.tanggal, s.perihal, s.jenis, s.aksi || '']);
             } else if (type === 'inventaris') {
-                headers = [['Kode', 'Nama Barang', 'Kategori', 'Jumlah']];
-                data = dataInventaris.map(i => [i.kodeAset, i.namaBarang, i.kategori, i.jumlah]);
+                headers = [['Kode', 'Nama Barang', 'Kategori', 'Jumlah', 'Kondisi']];
+                data = dataInventaris.map(i => [i.kodeAset, i.namaBarang, i.kategori, i.jumlah, i.kondisi || '']);
             }
 
             doc.autoTable({
@@ -1289,7 +1390,8 @@
                     'No. Surat': s.noSurat,
                     'Tanggal': s.tanggal,
                     'Perihal': s.perihal,
-                    'Jenis': s.jenis
+                    'Jenis': s.jenis,
+                    'Aksi / Tindak Lanjut': s.aksi || ''
                 }));
                 filename = 'Data_Surat';
             } else if (type === 'inventaris') {
@@ -1297,7 +1399,8 @@
                     'Kode Aset': i.kodeAset,
                     'Nama Barang': i.namaBarang,
                     'Kategori': i.kategori,
-                    'Jumlah': i.jumlah
+                    'Jumlah': i.jumlah,
+                    'Kondisi': i.kondisi || ''
                 }));
                 filename = 'Data_Inventaris';
             }
@@ -1413,83 +1516,4 @@
         };
     </script>
 </body>
-</html>date" name="tanggal" required>
-                </div>
-                <div class="form-group">
-                    <label>Jenis Transaksi</label>
-                    <select name="jenis" required>
-                        <option value="">Pilih</option>
-                        <option value="Pemasukan">Pemasukan</option>
-                        <option value="Pengeluaran">Pengeluaran</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Keterangan</label>
-                    <input type="text" name="keterangan" required>
-                </div>
-                <div class="form-group">
-                    <label>Nominal</label>
-                    <input type="number" name="nominal" required>
-                </div>
-                <div class="btn-group">
-                    <button type="submit" class="btn btn-primary">Simpan</button>
-                    <button type="button" class="btn btn-secondary" onclick="closeModal('keuanganModal')">Batal</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal Kepegawaian -->
-    <div id="kepegawaianModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Tambah Data Pegawai</h2>
-                <span class="close-btn" onclick="closeModal('kepegawaianModal')">×</span>
-            </div>
-            <form id="kepegawaianForm" onsubmit="saveKepegawaian(event)">
-                <div class="form-group">
-                    <label>NIP</label>
-                    <input type="text" name="nip" required>
-                </div>
-                <div class="form-group">
-                    <label>Nama Lengkap</label>
-                    <input type="text" name="nama" required>
-                </div>
-                <div class="form-group">
-                    <label>Jabatan</label>
-                    <select name="jabatan" required>
-                        <option value="">Pilih Jabatan</option>
-                        <option value="Kepala Sekolah">Kepala Sekolah</option>
-                        <option value="Wakil Kepala Sekolah">Wakil Kepala Sekolah</option>
-                        <option value="Guru">Guru</option>
-                        <option value="Staff TU">Staff TU</option>
-                        <option value="Pustakawan">Pustakawan</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>No. Telepon</label>
-                    <input type="tel" name="telepon" required>
-                </div>
-                <div class="btn-group">
-                    <button type="submit" class="btn btn-primary">Simpan</button>
-                    <button type="button" class="btn btn-secondary" onclick="closeModal('kepegawaianModal')">Batal</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal Surat -->
-    <div id="suratModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Tambah Surat</h2>
-                <span class="close-btn" onclick="closeModal('suratModal')">×</span>
-            </div>
-            <form id="suratForm" onsubmit="saveSurat(event)">
-                <div class="form-group">
-                    <label>No. Surat</label>
-                    <input type="text" name="noSurat" required>
-                </div>
-                <div class="form-group">
-                    <label>Tanggal</label>
-                    <input type="
+    </html>
